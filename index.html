@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teen Evening Routine Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#0e7cc9; /* blue */
+      --bg2:#11b27a; /* green */
+      --card:#ffffffee;
+      --ink:#0b2540;
+      --muted:#4e6b85;
+      --soft:#f2f7fb;
+      --ring: rgba(16, 153, 123, .25);
+      --grad: linear-gradient(135deg, #0ea5e9 0%, #22c55e 100%);
+      --glow: 0 10px 30px rgba(26, 164, 117, .25);
+    }
+    *{box-sizing:border-box}
+    html, body { height:100%; }
+    body{
+      margin:0;
+      font-family:"Poppins", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--ink);
+      background: radial-gradient(1200px 800px at 10% 10%, rgba(34,197,94,.15), transparent 60%),
+                  radial-gradient(800px 600px at 90% 20%, rgba(14,165,233,.18), transparent 60%),
+                  linear-gradient(160deg, #e6f7ff 0%, #effcf5 100%);
+      overflow-y:auto;
+    }
+    /* Soccer pitch lines overlay */
+    .pitch-lines{
+      position:fixed; inset:0; pointer-events:none; opacity:.06; mix-blend:overlay;
+      background:
+        repeating-linear-gradient(0deg, transparent 0, transparent 47px, rgba(0,0,0,.7) 48px, transparent 49px),
+        repeating-linear-gradient(90deg, transparent 0, transparent 47px, rgba(0,0,0,.7) 48px, transparent 49px);
+    }
+    header{
+      position:relative; padding:48px 20px 24px; text-align:center;
+    }
+    .title{
+      font-weight:800; font-size:clamp(28px, 4vw, 44px);
+      line-height:1.05; letter-spacing:.2px; margin:0 auto 10px;
+      background: linear-gradient(120deg, #0ea5e9 0%, #059669 55%, #22c55e 100%);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      text-shadow: 0 1px 0 rgba(255,255,255,.4);
+    }
+    .tagline{ color:var(--muted); margin:0 auto; max-width:900px; font-size:clamp(14px, 1.8vw, 18px); }
+
+    .wrap{ max-width:1100px; margin: 12px auto 56px; padding: 0 20px; }
+
+    .panel{
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border:1px solid rgba(255,255,255,.6);
+      border-radius:24px; padding:22px; box-shadow: var(--glow);
+    }
+
+    .controls{ display:grid; grid-template-columns: 1.2fr .8fr 1fr 1fr; gap:18px; align-items:end; }
+    @media (max-width: 920px){ .controls{ grid-template-columns:1fr 1fr; } }
+    @media (max-width: 560px){ .controls{ grid-template-columns:1fr; } }
+
+    label{ font-size:13px; font-weight:600; color:#1f3b57; letter-spacing:.15px; }
+    .field{ background: #ffffff; border:1px solid #e6eef6; padding:14px; border-radius:14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+    .row{ display:flex; align-items:center; gap:10px; }
+
+    .range-wrap{ position:relative; }
+    input[type=range]{ width:100%; appearance:none; height:10px; border-radius:999px; background: linear-gradient(90deg, #0ea5e9, #22c55e); outline:none; }
+    input[type=range]::-webkit-slider-thumb{ appearance:none; width:28px; height:28px; border-radius:50%; background:#fff; border:3px solid #0ea5e9; box-shadow:0 4px 14px rgba(14,165,233,.35); cursor:pointer; }
+    input[type=range]::-moz-range-thumb{ width:28px; height:28px; border-radius:50%; background:#fff; border:3px solid #0ea5e9; box-shadow:0 4px 14px rgba(14,165,233,.35); cursor:pointer; }
+    .bubble{ position:absolute; top:-40px; left:0; translate: -50% 0; background:#0ea5e9; color:#fff; padding:6px 10px; border-radius:10px; font-size:12px; font-weight:700; box-shadow:0 6px 14px rgba(14,165,233,.35); }
+
+    .seg{
+      display:flex; gap:10px; background:#f7fbff; border:1px dashed #bfe7ff; padding:10px; border-radius:12px; align-items:center;
+    }
+    .seg .dot{ width:10px; height:10px; border-radius:50%; background: #0ea5e9; box-shadow:0 0 0 4px rgba(14,165,233,.2); }
+
+    .btn{
+      padding:14px 16px; border:none; border-radius:16px; font-weight:700; letter-spacing:.3px; cursor:pointer;
+      background: var(--grad); color:white; box-shadow: 0 12px 22px rgba(14,165,233,.25);
+      transition: transform .08s ease, box-shadow .2s ease; width:100%;
+    }
+    .btn:hover{ transform: translateY(-1px); box-shadow:0 16px 26px rgba(34,197,94,.25); }
+    .btn.secondary{ background:#0ea5e9; }
+
+    .eq{
+      height:26px; display:inline-grid; grid-auto-flow:column; gap:6px; align-items:end; margin-left:10px; opacity:.75;
+    }
+    .eq span{ width:4px; display:block; background:linear-gradient(180deg,#22c55e,#0ea5e9); border-radius:4px; animation: beat 1.2s ease-in-out infinite; }
+    .eq span:nth-child(1){ height:60%; animation-delay:.0s }
+    .eq span:nth-child(2){ height:35%; animation-delay:.1s }
+    .eq span:nth-child(3){ height:80%; animation-delay:.2s }
+    .eq span:nth-child(4){ height:40%; animation-delay:.3s }
+    .eq span:nth-child(5){ height:70%; animation-delay:.4s }
+    @keyframes beat{ 0%,100%{ transform:scaleY(.8) } 50%{ transform:scaleY(1.2) } }
+
+    .grid{ display:grid; grid-template-columns: 1fr .7fr; gap:22px; margin-top:22px; }
+    @media (max-width: 980px){ .grid{ grid-template-columns:1fr; } }
+
+    .timeline{ display:grid; gap:14px; }
+
+    .tile{ border-radius:18px; padding:16px; border:1px solid rgba(14,165,233,.18); background:linear-gradient(135deg, rgba(255,255,255,.9), rgba(255,255,255,.75)); box-shadow: 0 10px 20px rgba(30,64,175,.06); position:relative; overflow:hidden; }
+    .tile:before{ content:""; position:absolute; inset:0; opacity:.18; background:var(--tileGrad, radial-gradient(600px 180px at -10% 0%, #a7f3d0, transparent 60%)); }
+    .tile h3{ margin:0 0 6px; font-size:18px; }
+    .meta{ display:flex; flex-wrap:wrap; gap:8px 14px; font-size:13px; color:var(--muted); }
+    .ideas{ margin-top:10px; font-size:14px; color:#274968; }
+    .ideas li{ margin:6px 0; }
+
+    .badge{ display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:6px 10px; border-radius:999px; background:#e6f7ff; border:1px solid #c1e9ff; font-weight:700; color:#0b5381 }
+
+    .legend{ display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
+    .legend .seg{ padding:8px 10px; }
+
+    .footer-actions{ display:flex; gap:12px; flex-wrap:wrap; }
+
+    .badge .ico{font-size:14px}
+
+    .small{ font-size:12px; color:#3d627f; }
+
+    .brandline{ display:flex; align-items:center; justify-content:center; gap:12px; margin-top:12px; opacity:.9 }
+
+    .card-title{ display:flex; align-items:center; gap:8px; }
+    .emoji{ font-size:22px; }
+
+    .hidden{ display:none }
+  </style>
+</head>
+<body>
+  <div class="pitch-lines" aria-hidden="true"></div>
+  <header>
+    <h1 class="title">Evening Routine Generator for Teens</h1>
+    <p class="tagline">Craft a balanced, fun, and focused evening in <strong>2–4 hours</strong>. Built with a clean Canva‑style aesthetic, a splash of ⚽ soccer, and a hint of 🎤 rap energy.
+      <span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+    </p>
+    <div class="brandline small">Designed in cool blues & greens with a soft gradient glow.</div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <div class="controls">
+        <div>
+          <label for="hours">Available time (2–4 hrs)</label>
+          <div class="field range-wrap">
+            <input id="hours" type="range" min="2" max="4" step="0.25" value="3" aria-label="Available hours" />
+            <div id="bubble" class="bubble">3.00h</div>
+          </div>
+          <div class="legend small" id="legend">
+            <div class="seg"><span class="dot" style="background:#0ea5e9"></span> <span>Academic ⚒️</span></div>
+            <div class="seg"><span class="dot" style="background:#22c55e"></span> <span>Well‑being ✨</span></div>
+          </div>
+        </div>
+
+        <div>
+          <label for="start">Start time</label>
+          <div class="field row">
+            <input id="start" type="time" value="18:00" style="flex:1; border:none; outline:none; font:inherit;" />
+          </div>
+        </div>
+
+        <div>
+          <label>Vibe</label>
+          <div class="field row" role="group" aria-label="Vibe selector">
+            <label class="row" style="gap:8px;">
+              <input type="radio" name="vibe" value="mixed" checked> <span>Mixed ⚽🎤</span>
+            </label>
+            <label class="row" style="gap:8px;">
+              <input type="radio" name="vibe" value="soccer"> <span>Soccer ⚽</span>
+            </label>
+            <label class="row" style="gap:8px;">
+              <input type="radio" name="vibe" value="rap"> <span>Rap 🎤</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="footer-actions">
+          <button class="btn" id="generate">Generate routine</button>
+          <button class="btn secondary" id="remix" title="Surprise me with new ideas">Remix ideas</button>
+          <button class="btn secondary" id="print">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:26px">
+        <div>
+          <div class="tile" style="--tileGrad: radial-gradient(800px 200px at -10% 0%, rgba(14,165,233,.35), transparent 60%)">
+            <h3 class="card-title"><span class="emoji">🗓️</span> Your plan</h3>
+            <p class="small">A balanced mix of <strong>homework, dinner, exercise, screen time</strong> and <strong>wind‑down</strong>, tailored to your available time.</p>
+            <div id="timeline" class="timeline" aria-live="polite"></div>
+          </div>
+        </div>
+        <div>
+          <div class="tile" style="--tileGrad: radial-gradient(600px 200px at 110% -20%, rgba(34,197,94,.35), transparent 60%)">
+            <h3 class="card-title"><span class="emoji">💡</span> Tips & vibe</h3>
+            <ul id="protips" class="ideas"></ul>
+          </div>
+          <div class="tile" style="--tileGrad: radial-gradient(600px 200px at 110% -20%, rgba(14,165,233,.35), transparent 60%); margin-top:14px;">
+            <h3 class="card-title"><span class="emoji">🎯</span> Goals</h3>
+            <ul class="ideas" id="goals">
+              <li>Finish core homework and prep for tomorrow.</li>
+              <li>Move your body—soccer‑style agility or music‑powered flow.</li>
+              <li>Enjoy dinner and hydration.</li>
+              <li>Keep screens intentional and time‑boxed.</li>
+              <li>Wind down so sleep comes easy.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const hoursEl = document.getElementById('hours');
+    const bubble = document.getElementById('bubble');
+    const startEl = document.getElementById('start');
+    const timeline = document.getElementById('timeline');
+    const protips = document.getElementById('protips');
+
+    function setBubble(){
+      const val = parseFloat(hoursEl.value);
+      bubble.textContent = val.toFixed(2) + 'h';
+      // Position bubble over slider thumb
+      const min = parseFloat(hoursEl.min), max = parseFloat(hoursEl.max);
+      const pct = (val - min) / (max - min);
+      const x = pct * hoursEl.offsetWidth;
+      bubble.style.left = `${x}px`;
+    }
+    setTimeout(setBubble, 50);
+    hoursEl.addEventListener('input', setBubble);
+
+    function timeToMinutes(t){
+      if(!t) return 18*60; // default 18:00
+      const [h,m] = t.split(':').map(Number); return h*60 + (m||0);
+    }
+    function minutesToTime(m){
+      m = Math.round(m);
+      const h = Math.floor(m/60)%24; const mm = m%60;
+      const h12 = h%24; // keep 24h clock for simplicity
+      return `${String(h12).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+    }
+
+    const BASE_MIN = { homework:30, dinner:30, exercise:20, screen:15, wind:25 };
+    const MAX_REC = { homework:90, dinner:45, exercise:45, screen:45, wind:45 };
+    const WEIGHTS = { homework:3, exercise:2, dinner:1, screen:1, wind:2 };
+
+    const vibeLines = {
+      mixed:[
+        "Make it count early, chill late.",
+        "Half‑time stretch breaks keep the brain fresh.",
+        "Swap 5 minutes of doom‑scrolling for 5 breaths.",
+        "Small wins stack—aim for progress, not perfection."
+      ],
+      soccer:[
+        "Open with focus play, finish with cool‑down.",
+        "Two 25‑min study halves with a 5‑min half‑time.",
+        "Quick footwork: toe taps, wall passes, then hydrate.",
+        "Highlight reel, not overtime—cap the screens."
+      ],
+      rap:[
+        "Write your verse: 25 focused, 5 to breathe.",
+        "Move to the beat—4 rounds of 30 sec on, 30 off.",
+        "Dinner, then drop the volume for the night cut.",
+        "Let the scroll fade—set a hard outro."
+      ]
+    };
+
+    function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+    const ideasByBlock = {
+      homework:{
+        mixed:["Pomodoro: 25‑5 x2 on the hardest task.","Write a 3‑line summary of what you learned.","Pack your bag for tomorrow at the end."],
+        soccer:["Two study halves. Half‑time: 5‑min stretch & water.","Start with your toughest subject (first attack).","Quick review drill: flashcards or 5 quiz questions."],
+        rap:["Turn concepts into 4 bars—memory hack.","Noise‑free zone: phone on Do Not Disturb.","Finish with a 2‑minute recap voice note."]
+      },
+      dinner:{
+        mixed:["Balanced plate + water. Help with dishes for bonus points.","Sit at a table—screens down for 30 mins.","Prep a quick snack for tomorrow (fruit, nuts)."],
+        soccer:["Carbs + protein = fuel. Hydrate well.","Stretch calves/quads after eating (light).","Talk through tomorrow's lineup (what's due?)."],
+        rap:["Keep it simple: good fuel, good vibes.","Share a high/low from today at dinner.","Queue a chill playlist for after."]
+      },
+      exercise:{
+        mixed:["10‑min mobility + 10‑min cardio + 5‑min core.","Walk with a parent/friend; talk & move.","Short HIIT: 6 rounds 30s on/30s off."],
+        soccer:["Ball mastery: 5min toe taps, 5min dribbles, 5min wall passes, 5min plank/squats.","Cone/marker agility: 3x (20s on/20s off).","Finish with hamstring/hip flexor stretches."],
+        rap:["Dance‑break: learn 1 combo on YouTube.","Shadow footwork to 100–110 BPM for 10 mins.","Core finisher: 3x (30s plank, 30s rest)."]
+      },
+      screen:{
+        mixed:["Pick 1: show episode, match highlights, or game—set a timer.","No multitask scrolling; stay intentional.","Stop 30–45 mins before bedtime."],
+        soccer:["Watch skills highlights; note 1 move to try.","Play one match—no extra time.","Set brightness low; blue‑light filter on."],
+        rap:["One music doc/interview or 1 set of gameplay.","Low volume, captions on if possible.","Timer = master; when it dings, you're out."]
+      },
+      wind:{
+        mixed:["Warm shower, light stretch, and 5 slow breaths.","Screens away. Read 10–15 minutes.","Jot tomorrow's top 3 tasks."],
+        soccer:["Stretch calves/quads/hips. 4‑7‑8 breathing.","Prep kit/bag for tomorrow.","Lights dim; phone outside the room if possible."],
+        rap:["Lo‑fi or quiet beats; write 3 lines about today.","Box breathing 4‑4‑4‑4 for 2 mins.","Gratitude: 3 things in your notes journal."]
+      }
+    }
+
+    function allocateMinutes(total){
+      // total in minutes; base sum is 120
+      const mins = { ...BASE_MIN };
+      let extra = Math.max(0, total - 120);
+      // Ideal shares based on weights and remaining headroom
+      const capacity = Object.fromEntries(Object.keys(mins).map(k => [k, MAX_REC[k]-mins[k]]));
+      const totalWeightedCap = Object.keys(mins).reduce((acc,k)=> acc + Math.max(0, capacity[k]) * WEIGHTS[k], 0);
+      if(totalWeightedCap > 0){
+        for(const k of Object.keys(mins)){
+          const share = Math.round((extra * (capacity[k]*WEIGHTS[k] / totalWeightedCap)) / 5) * 5;
+          mins[k] += Math.min(share, capacity[k]);
+        }
+      }
+      // Fix rounding leftovers in 5‑minute chunks
+      let used = Object.values(mins).reduce((a,b)=>a+b,0);
+      let leftover = total - used;
+      while(leftover >= 5){
+        const pickKey = Object.keys(mins)
+          .filter(k => mins[k] < MAX_REC[k])
+          .sort((a,b)=> (MAX_REC[b]-mins[b]) * WEIGHTS[b] - (MAX_REC[a]-mins[a]) * WEIGHTS[a])[0];
+        if(!pickKey) break;
+        mins[pickKey] += 5; leftover -= 5;
+      }
+      return mins; // {homework, dinner, exercise, screen, wind}
+    }
+
+    function blockMeta(key){
+      switch(key){
+        case 'homework': return { label: 'Homework', emoji:'📚', color:'#0ea5e9'};
+        case 'dinner':   return { label: 'Dinner', emoji:'🍽️', color:'#22c55e'};
+        case 'exercise': return { label: 'Exercise', emoji:'⚽',   color:'#0ea5e9'};
+        case 'screen':   return { label: 'Screen Time', emoji:'🎮', color:'#22c55e'};
+        case 'wind':     return { label: 'Wind‑down', emoji:'🌙',  color:'#0ea5e9'};
+      }
+    }
+
+    function render(totalHours){
+      const total = Math.round(totalHours * 60);
+      const mins = allocateMinutes(total);
+      const order = ['homework','dinner','exercise','screen','wind'];
+      const startMin = timeToMinutes(startEl.value);
+      timeline.innerHTML = '';
+
+      let cursor = startMin;
+      order.forEach(key => {
+        const meta = blockMeta(key); const m = mins[key];
+        const start = minutesToTime(cursor);
+        const end = minutesToTime(cursor + m);
+        cursor += m;
+        const vibe = (document.querySelector('input[name="vibe"]:checked')||{value:'mixed'}).value;
+        const line1 = pick(ideasByBlock[key][vibe]);
+        const line2 = pick(ideasByBlock[key][vibe]);
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.style.setProperty('--tileGrad', `radial-gradient(700px 180px at -10% 0%, ${meta.color}33, transparent 60%)`);
+        tile.innerHTML = `
+          <h3 class="card-title"><span class="emoji">${meta.emoji}</span> ${meta.label}</h3>
+          <div class="meta">
+            <span class="badge"><span class="ico">⏱️</span> ${m} min</span>
+            <span class="badge" style="background:#eefbf4; border-color:#d2f7e3; color:#196b42">${start}–${end}</span>
+          </div>
+          <ul class="ideas">
+            <li>${line1}</li>
+            <li>${line2}</li>
+          </ul>`;
+        timeline.appendChild(tile);
+      });
+
+      // Pro tips
+      const vibe = (document.querySelector('input[name="vibe"]:checked')||{value:'mixed'}).value;
+      protips.innerHTML = '';
+      const lines = [...vibeLines[vibe]];
+      for(let i=0;i<3;i++){
+        const li = document.createElement('li'); li.textContent = pick(lines);
+        protips.appendChild(li);
+      }
+    }
+
+    document.getElementById('generate').addEventListener('click', ()=>{
+      render(parseFloat(hoursEl.value));
+    });
+    document.getElementById('remix').addEventListener('click', ()=>{
+      // Remix just re-renders with new ideas
+      if(!timeline.children.length){ render(parseFloat(hoursEl.value)); return; }
+      render(parseFloat(hoursEl.value));
+    });
+    document.getElementById('print').addEventListener('click', ()=>window.print());
+
+    // First render
+    render(parseFloat(hoursEl.value));
+
+    // Keep bubble aligned on resize
+    window.addEventListener('resize', setBubble);
+  </script>
+</body>
+</html>
